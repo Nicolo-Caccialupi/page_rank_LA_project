@@ -9,7 +9,13 @@ from pathlib import Path
 from itertools import islice
 
 def build_transition():
-    """Build S, the dangling-node mask and v in memory from the Wikipedia CSVs."""
+    """Build the components of the column-stochastic matrix P and keep them in memory.
+
+    S is the column-normalized adjacency matrix of the Wikipedia link graph.
+    A dangling column of S is zero. dangling marks those columns, and v is the
+    uniform vector 1/n. P itself is not assembled: P = S + v d^T, with d the
+    dangling mask written as 0/1.
+    """
     # ## Load Data
 
     data_dir = Path("raw_data")
@@ -455,5 +461,8 @@ def build_transition():
     print("Input probability sum:", x.sum())
     print("Output probability sum:", y.sum())
     print("Minimum output value:", y.min())
+
+    dangling = sparse.csr_array(dangling.astype(float)).reshape((1,-1))
+    v = sparse.csr_array(v.reshape((-1,1)))
 
     return S, dangling, v
