@@ -462,7 +462,4 @@ def build_transition():
     print("Output probability sum:", y.sum())
     print("Minimum output value:", y.min())
 
-    dangling = sparse.csr_array(dangling.astype(float)).reshape((1,-1))
-    v = sparse.csr_array(v.reshape((-1,1)))
-
     return S, dangling, v
