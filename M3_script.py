@@ -1,8 +1,6 @@
-from M2_script import build_transition
-from scipy import sparse as sp
 import numpy as np
 
-def find_probability_distibution(S,d,r,t=1e-3,max_i=1e3,a=0.9):
+def find_probability_distibution(S,d,r,t=1e-3,max_i=1e3,a=0.8):
 
     while(a >= 1 or a<=0):
         a= float(input("choose a valid alfa (0<a<1): "))
@@ -35,19 +33,3 @@ def find_probability_distibution(S,d,r,t=1e-3,max_i=1e3,a=0.9):
 
     return x
 
-def main():
-    S, d, v = build_transition()
-
-    x = find_probability_distibution(S, d, v, 1e-4)
-
-    res = np.argsort(x)[::-1]
-    
-    for i in range(10):
-        print("index: ",res[i],"\nprobability: ",x[res[i]]*100," %")
-
-    print(np.sum(x))
-
-    return 0
-
-
-main()
