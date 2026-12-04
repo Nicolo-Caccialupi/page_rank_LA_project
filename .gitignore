@@ -1,3 +1,5 @@
-graph.json
-links_export.csv
-pages_export.csv
+.vscode/settings.json
+M2_Test.ipynb
+raw_data
+*.npz
+__pycache__
