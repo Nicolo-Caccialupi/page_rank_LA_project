@@ -31,5 +31,8 @@ def find_probability_distibution(S,d,r,t=1e-3,max_i=1e3,a=0.8):
 
         i+=1
 
+    if not (np.all(x > 0) and np.allclose(np.sum(x), 1.0) and np.min(x) >= (1 - a) / x.size):
+        raise ValueError("PageRank vector is not a positive probability distribution")
+
     return x
 
