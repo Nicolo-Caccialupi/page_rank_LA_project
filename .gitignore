@@ -1,0 +1,13 @@
+.vscode/settings.json
+M2_Test.ipynb
+raw_data/
+*.npz
+__pycache__
+
+# data: too big for GitHub, regenerated with build_graph.py
+data/
+graph.json
+links_export.csv
+pages_export.csv
+
+Useful Images
