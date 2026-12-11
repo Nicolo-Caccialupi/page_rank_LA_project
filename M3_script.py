@@ -1,56 +1,59 @@
 import numpy as np
 
-def find_probability_distibution(S,d,r,t=1e-3,max_i=1e3,a=0.8):
+def find_probability_distibution(S, d, r=None, t=1e-3, max_i=1e3, a=0.8, x0=None):
     """Return the PageRank distribution of the column-stochastic walk.
+
+    The teleportation vector r may be any probability vector. None means the
+    uniform vector 1/n. G is never formed:
+
+        Gx = a S x + a r (d^T x) + (1 - a) r (1^T x)
 
     Parameters
     - S: column-substochastic matrix. A dangling column is zero.
     - d: dangling mask, 1 where the column of S is zero and 0 otherwise.
-    - r: uniform vector 1/n. Refills dangling columns and is the teleportation distribution.
+    - r: dangling-refill and teleportation distribution. None means uniform 1/n.
     - t: stop when the 1-norm change between successive vectors falls below t.
     - max_i: maximum number of iterations.
     - a: damping factor. Must lie in (0, 1).
+    - x0: starting vector. None means start from r.
 
     Returns
-    - x: probability vector, positive and summing to 1. Each step applies
-      x <- a S x + a r (d^T x) + (1-a) r without forming the dense Google matrix,
-      then rescales x to sum to 1.
+    - x: probability vector, positive and summing to 1.
+    - history: 1-norm residual of each iteration, after rescaling to sum 1.
+    - n_iter: number of iterations performed.
     """
 
-    if a >= 1 or a<=0:
+    if a >= 1 or a <= 0:
         raise ValueError("invalid alfa")
 
-    x = np.array(r)
+    n = S.shape[0]
+    if r is None:
+        r = np.full(n, 1.0 / n)
+    else:
+        r = np.asarray(r, dtype=float)
 
-    i=0
+    if x0 is None:
+        x = np.array(r, dtype=float, copy=True)
+    else:
+        x = np.array(x0, dtype=float, copy=True)
 
-    #αP = aS + a*v*dᵀ
+    aS = a * S
+    history = []
+    i = 0
 
-    aS= a*S
+    while i < max_i:
+        dangling_mass = a * np.dot(d, x) * r
+        teleport = (1 - a) * np.sum(x) * r
+        v = aS.dot(x) + dangling_mass + teleport
+        v = v / np.sum(v)
 
-    while(i<max_i):
-
-        aDMx= a * np.dot(d, x) * r
-
-        rce= (1-a)*r.dot(x)
-
-        v = aS.dot(x) + aDMx + rce
-
-        v = v/np.sum(v)
-
-        if np.abs(v-x).sum()<t:
-
-            x = v
-
-            if not np.all(x > 0) and np.allclose(np.sum(x), 1.0):
-                raise ValueError("PageRank vector is not a positive probability distribution")
-            
-            return x
-
+        history.append(np.abs(v - x).sum())
         x = v
+        i += 1
 
-        i+=1
+        if history[-1] < t:
+            if not np.all(x > 0) or not np.allclose(np.sum(x), 1.0):
+                raise ValueError("PageRank vector is not a positive probability distribution")
+            return x, history, i
 
     raise ValueError("max iteration number has been reached")
-
-

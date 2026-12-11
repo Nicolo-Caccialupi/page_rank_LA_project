@@ -9,12 +9,13 @@ from pathlib import Path
 from itertools import islice
 
 def build_transition():
-    """Build the components of the column-stochastic matrix P and keep them in memory.
+    """Build the Wikipedia link graph from the CSV files and keep it in memory.
 
-    S is the column-normalized adjacency matrix of the Wikipedia link graph.
-    A dangling column of S is zero. dangling marks those columns, and v is the
-    uniform vector 1/n. P itself is not assembled: P = S + v d^T, with d the
-    dangling mask written as 0/1.
+    A is the 0/1 adjacency, with A[j, i] = 1 for a link i -> j. S is the same
+    graph with each column divided by its out-degree. A dangling column of S is
+    zero. dangling marks those columns, and v is the uniform vector 1/n.
+    P itself is not assembled: P = S + v d^T, with d the dangling mask as 0/1.
+    Nothing is written to disk.
     """
     # ## Load Data
 
@@ -462,4 +463,4 @@ def build_transition():
     print("Output probability sum:", y.sum())
     print("Minimum output value:", y.min())
 
-    return S, dangling, v
+    return A, S, dangling, v

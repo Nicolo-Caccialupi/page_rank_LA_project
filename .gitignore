@@ -1,11 +1,20 @@
-.vscode/settings.json
-M2_Test.ipynb
-raw_data/
-*.npz
-__pycache__
+# Python
+__pycache__/
+*.py[cod]
 
-# data: too big for GitHub, regenerated with build_graph.py
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local data. build_transition() reads the CSVs in raw_data/ and keeps
+# the Wikipedia graph in memory. These files are too large for GitHub.
+raw_data/
 data/
+*.npz
 graph.json
 links_export.csv
 pages_export.csv
