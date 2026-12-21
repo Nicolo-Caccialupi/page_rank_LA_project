@@ -19,7 +19,7 @@ def find_probability_distibution(S, d, r=None, t=1e-3, max_i=1e3, a=0.8, x0=None
 
     Returns
     - x: probability vector, positive and summing to 1.
-    - history: 1-norm residual of each iteration, after rescaling to sum 1.
+    - history: 1-norm change between successive vectors, after rescaling to sum 1.
     - n_iter: number of iterations performed.
     """
 
@@ -37,14 +37,14 @@ def find_probability_distibution(S, d, r=None, t=1e-3, max_i=1e3, a=0.8, x0=None
     else:
         x = np.array(x0, dtype=float, copy=True)
 
-    aS = a * S
     history = []
     i = 0
 
     while i < max_i:
         dangling_mass = a * np.dot(d, x) * r
         teleport = (1 - a) * np.sum(x) * r
-        v = aS.dot(x) + dangling_mass + teleport
+        # Scale the product, without storing a second copy of S.
+        v = a * S.dot(x) + dangling_mass + teleport
         v = v / np.sum(v)
 
         history.append(np.abs(v - x).sum())
